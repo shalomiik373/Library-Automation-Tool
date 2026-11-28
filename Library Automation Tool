@@ -1,111 +1,81 @@
 import json
 import os
 
-FILE_NAME = "library_data.json"
+DB_FILE = "library_data.json"
 
-
-# Load library data
-def load_books():
-    if os.path.exists(FILE_NAME):
-        with open(FILE_NAME, "r") as file:
-            return json.load(file)
+def read_library_file():
+    if os.path.exists(DB_FILE):
+        with open(DB_FILE, "r") as f_obj:
+            return json.load(f_obj)
     return []
 
+def write_library_file(catalog):
+    with open(DB_FILE, "w") as f_obj:
+        json.dump(catalog, f_obj, indent=4)
 
-# Save library data
-def save_books(books):
-    with open(FILE_NAME, "w") as file:
-        json.dump(books, file, indent=4)
-
-
-# Add a new book
-def add_book(books):
-    title = input("Enter book title: ")
-    author = input("Enter author name: ")
-
-    book = {
-        "title": title,
-        "author": author,
+def add_new_entry(catalog):
+    user_title = input("Enter book title: ")
+    writer = input("Enter author name: ")
+    entry = {
+        "title": user_title,
+        "author": writer,
         "available": True
     }
-
-    books.append(book)
-    save_books(books)
-
+    catalog.append(entry)
+    write_library_file(catalog)
     print("Book added successfully!")
 
-
-# Display all books
-def display_books(books):
-    if not books:
+def show_all_entries(catalog):
+    if not catalog:
         print("No books found.")
         return
-
     print("\n--- Library Books ---")
+    for idx, item in enumerate(catalog, start=1):
+        avail_status = "Available" if item["available"] else "Borrowed"
+        print(f"{idx}. {item['title']} | "
+              f"{item['author']} | {avail_status}")
 
-    for i, book in enumerate(books, start=1):
-        status = "Available" if book["available"] else "Borrowed"
-
-        print(f"{i}. {book['title']} | "
-              f"{book['author']} | {status}")
-
-
-# Search for a book
-def search_book(books):
-    title = input("Enter book title to search: ").lower()
-
-    found = False
-
-    for book in books:
-        if title in book["title"].lower():
+def find_entry(catalog):
+    query_title = input("Enter book title to search: ").lower()
+    is_found = False
+    for item in catalog:
+        if query_title in item["title"].lower():
             print("\nBook Found!")
-            print("Title:", book["title"])
-            print("Author:", book["author"])
-            print("Available:", book["available"])
-            found = True
-
-    if not found:
+            print("Title:", item["title"])
+            print("Author:", item["author"])
+            print("Available:", item["available"])
+            is_found = True
+    if not is_found:
         print("Book not found.")
 
-
-# Borrow a book
-def borrow_book(books):
-    title = input("Enter book title to borrow: ").lower()
-
-    for book in books:
-        if book["title"].lower() == title:
-            if book["available"]:
-                book["available"] = False
-                save_books(books)
+def checkout_entry(catalog):
+    query_title = input("Enter book title to borrow: ").lower()
+    for item in catalog:
+        if item["title"].lower() == query_title:
+            if item["available"]:
+                item["available"] = False
+                write_library_file(catalog)
                 print("Book borrowed successfully!")
             else:
                 print("Sorry, this book is already borrowed.")
             return
-
     print("Book not found.")
 
-
-# Return a book
-def return_book(books):
-    title = input("Enter book title to return: ").lower()
-
-    for book in books:
-        if book["title"].lower() == title:
-            if not book["available"]:
-                book["available"] = True
-                save_books(books)
+def checkin_entry(catalog):
+    query_title = input("Enter book title to return: ").lower()
+    for item in catalog:
+        if item["title"].lower() == query_title:
+            if not item["available"]:
+                item["available"] = True
+                write_library_file(catalog)
                 print("Book returned successfully!")
             else:
                 print("This book was not borrowed.")
             return
-
     print("Book not found.")
 
-
-# Main program
-def main():
-    books = load_books()
-
+def run_menu():
+    catalog = read_library_file()
     while True:
         print("\n========== LIBRARY AUTOMATION SYSTEM ==========")
         print("1. Add Book")
@@ -114,31 +84,22 @@ def main():
         print("4. Borrow Book")
         print("5. Return Book")
         print("6. Exit")
-
-        choice = input("\nEnter your choice (1-6): ")
-
-        if choice == "1":
-            add_book(books)
-
-        elif choice == "2":
-            display_books(books)
-
-        elif choice == "3":
-            search_book(books)
-
-        elif choice == "4":
-            borrow_book(books)
-
-        elif choice == "5":
-            return_book(books)
-
-        elif choice == "6":
+        user_sel = input("\nEnter your choice (1-6): ")
+        if user_sel == "1":
+            add_new_entry(catalog)
+        elif user_sel == "2":
+            show_all_entries(catalog)
+        elif user_sel == "3":
+            find_entry(catalog)
+        elif user_sel == "4":
+            checkout_entry(catalog)
+        elif user_sel == "5":
+            checkin_entry(catalog)
+        elif user_sel == "6":
             print("Thank you for using the Library System!")
             break
-
         else:
             print("Invalid choice. Please try again.")
 
-
 if __name__ == "__main__":
-    main()
+    run_menu()
